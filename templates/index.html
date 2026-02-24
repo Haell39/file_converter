@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FileConvert</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <!-- ── Header ───────────────────────────────────────────────────── -->
+    <header>
+      <div class="logo">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <polyline points="17 1 21 5 17 9" />
+          <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+          <polyline points="7 23 3 19 7 15" />
+          <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+        </svg>
+        <span>FileConvert</span>
+      </div>
+      <nav>
+        <a href="#supported">Formats</a>
+      </nav>
+    </header>
+
+    <!-- ── Hero ─────────────────────────────────────────────────────── -->
+    <main>
+      <section class="hero">
+        <h1>Convert files<br /><span class="accent">instantly.</span></h1>
+        <p class="subtitle">
+          Images · Documents · Audio · Data — all in one place.
+        </p>
+      </section>
+
+      <!-- ── Converter Card ────────────────────────────────────────── -->
+      <div class="card" id="converter">
+        <!-- Step 1 — Upload -->
+        <div class="step" id="step-upload">
+          <div class="drop-zone" id="dropZone">
+            <svg
+              width="36"
+              height="36"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <p>
+              Drop file here or
+              <label class="browse-link" for="fileInput">browse</label>
+            </p>
+            <p class="drop-hint">Max 100 MB</p>
+            <input type="file" id="fileInput" hidden />
+          </div>
+        </div>
+
+        <!-- Step 2 — Format select -->
+        <div class="step hidden" id="step-format">
+          <div class="file-info" id="fileInfo">
+            <div class="file-meta">
+              <span class="filename" id="fileName"></span>
+              <span class="badge" id="inputBadge"></span>
+            </div>
+            <button class="icon-btn" id="resetBtn" title="Remove file">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+          <div class="format-row">
+            <label class="label">Convert to</label>
+            <div class="format-grid" id="formatGrid"></div>
+          </div>
+          <button class="btn-primary" id="convertBtn" disabled>
+            <span id="btnLabel">Convert</span>
+            <span class="spinner hidden" id="spinner"></span>
+          </button>
+        </div>
+
+        <!-- Step 3 — Done -->
+        <div class="step hidden" id="step-done">
+          <div class="done-icon">
+            <svg
+              width="40"
+              height="40"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+              <polyline points="22 4 12 14.01 9 11.01" />
+            </svg>
+          </div>
+          <p class="done-title">Conversion complete</p>
+          <p class="done-sub" id="doneSub"></p>
+          <div class="done-actions">
+            <button class="btn-primary" id="downloadBtn">Download</button>
+            <button class="btn-ghost" id="convertAgainBtn">
+              Convert another
+            </button>
+          </div>
+        </div>
+
+        <!-- Error toast -->
+        <div class="toast hidden" id="toast"></div>
+      </div>
+
+      <!-- ── Supported formats ─────────────────────────────────────── -->
+      <section id="supported" class="formats-section">
+        <h2>Supported conversions</h2>
+        <div class="formats-grid">
+          <div class="format-card">
+            <div class="format-card-header">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              Images
+            </div>
+            <p>PNG · JPG · WebP · BMP · GIF · TIFF</p>
+          </div>
+
+          <div class="format-card">
+            <div class="format-card-header">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+                <polyline points="10 9 9 9 8 9" />
+              </svg>
+              Documents
+            </div>
+            <p>PDF · DOCX · TXT · Markdown · HTML</p>
+          </div>
+
+          <div class="format-card">
+            <div class="format-card-header">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+              Audio
+            </div>
+            <p>MP3 · WAV · OGG · FLAC</p>
+          </div>
+
+          <div class="format-card">
+            <div class="format-card-header">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              Data
+            </div>
+            <p>CSV · JSON · XML · YAML · XLSX</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ── Footer ───────────────────────────────────────────────────── -->
+    <footer>
+      <p>
+        FileConvert — open-source, locally processed, no data leaves your
+        machine.
+      </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
