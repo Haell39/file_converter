@@ -15,6 +15,7 @@ def convert_document(
         ("txt",  "md"):   _copy_as_is,
         ("md",   "html"): _md_to_html,
         ("md",   "txt"):  _md_to_txt,
+        ("md",   "pdf"):  _md_to_pdf,
     }
     handler = handlers.get(key)
     if handler is None:
@@ -52,8 +53,22 @@ def _txt_to_pdf(src: str, dst: str) -> None:
     pdf.set_auto_page_break(auto=True, margin=15)
     pdf.add_page()
     pdf.set_font("Helvetica", size=11)
+    
     for line in text.splitlines():
-        pdf.multi_cell(0, 6, line if line else " ")
+        clean_line = line.encode('latin-1', 'replace').decode('latin-1')
+        if not clean_line.strip():
+            pdf.ln(6)
+            continue
+        try:
+            pdf.multi_cell(0, 6, clean_line)
+        except Exception:
+            max_chars_per_line = 90
+            for i in range(0, len(clean_line), max_chars_per_line):
+                try:
+                    pdf.multi_cell(0, 6, clean_line[i:i+max_chars_per_line])
+                except Exception:
+                    pass
+                    
     pdf.output(dst)
 
 
@@ -107,3 +122,46 @@ def _md_to_txt(src: str, dst: str) -> None:
     content = re.sub(r"!\[.*?\]\(.+?\)", "", content)     # images
     with open(dst, "w", encoding="utf-8") as f:
         f.write(content)
+
+
+def _md_to_pdf(src: str, dst: str) -> None:
+    import re
+    from fpdf import FPDF
+
+    with open(src, "r", encoding="utf-8") as f:
+        md_content = f.read()
+
+    # Simplificando o MD para extrair o texto limpo para o PDF
+    text = re.sub(r"#{1,6}\s+", "", md_content)          # headings
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)   # bold
+    text = re.sub(r"\*(.+?)\*", r"\1", text)       # italic
+    text = re.sub(r"`(.+?)`", r"\1", text)          # inline code
+    text = re.sub(r"\[(.+?)\]\(.+?\)", r"\1", text) # links
+    text = re.sub(r"!\[.*?\]\(.+?\)", "", text)     # images
+
+    pdf = FPDF()
+    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=11)
+    
+    # fpdf's multi_cell will throw "Not enough horizontal space" if a line has no spaces and is longer than the page width.
+    for line in text.splitlines():
+        clean_line = line.encode('latin-1', 'replace').decode('latin-1')
+        
+        # Safe default if line is completely empty or just spaces
+        if not clean_line.strip():
+            pdf.ln(6)
+            continue
+            
+        try:
+            pdf.multi_cell(0, 6, clean_line)
+        except Exception:
+            # Fallback: slice string into smaller pieces if it's too long and causes horizontal space errors
+            max_chars_per_line = 90
+            for i in range(0, len(clean_line), max_chars_per_line):
+                try:
+                    pdf.multi_cell(0, 6, clean_line[i:i+max_chars_per_line])
+                except Exception:
+                    pass # Skip unrenderable slices
+        
+    pdf.output(dst)

@@ -26,7 +26,7 @@ CONVERSION_MAP = {
     "pdf":  ["txt"],
     "docx": ["txt"],
     "txt":  ["pdf", "md"],
-    "md":   ["html", "txt"],
+    "md":   ["html", "txt", "pdf"],
     # ── Audio ───────────────────────────────────────────────────────────
     "mp3":  ["wav", "ogg", "flac"],
     "wav":  ["mp3", "ogg", "flac"],
